@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
 
-echo "🛑 Stopping local LLM stack..."
+echo "🛑 Stopping Docker services (host Ollama keeps running)..."
 docker compose down
 echo "Done."
