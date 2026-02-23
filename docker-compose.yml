@@ -1,0 +1,44 @@
+services:
+  ollama:
+    build: ./ollama
+    container_name: ollama
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama:/root/.ollama
+    environment:
+      - INIT_MODELS=qwen3:8b,qwen3:14b,qwen2.5-coder:7b-instruct
+    restart: unless-stopped
+
+  open-webui:
+    image: ghcr.io/open-webui/open-webui:main
+    container_name: open-webui
+    ports:
+      - "3000:8080"
+    environment:
+      - OLLAMA_BASE_URL=http://ollama:11434
+      - WEBUI_AUTH=false
+    volumes:
+      - openwebui:/app/backend/data
+    depends_on:
+      - ollama
+    restart: unless-stopped
+
+  agent:
+    build: ./agent
+    container_name: agent
+    ports:
+      - "8000:8000"
+    environment:
+      - OLLAMA_BASE_URL=http://ollama:11434
+      - KNOWLEDGE_DIR=/data
+    volumes:
+      - ./agent/src:/app/src
+      - ./agent/data:/data
+    depends_on:
+      - ollama
+    restart: unless-stopped
+
+volumes:
+  ollama:
+  openwebui:
